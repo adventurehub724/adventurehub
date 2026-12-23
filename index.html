@@ -1,0 +1,885 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AdventureHub | Explore Beyond Limits</title>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+* {
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #080d0b;
+  color: white;
+  text-align: center;
+}
+
+header {
+  padding: 20px;
+  background: #101a14;
+  color: #65e68a;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+/* NAVIGATION */
+
+.navbar {
+  background: #15231a;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.logo {
+  color: #65e68a;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.navbar ul {
+  display: flex;
+  list-style: none;
+  gap: 18px;
+  padding: 0;
+  margin: 0;
+}
+
+.navbar a {
+  color: white;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.navbar a:hover {
+  color: #65e68a;
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/* HERO */
+
+.hero {
+  padding: 90px 18px;
+}
+
+h1 {
+  font-size: 36px;
+  color: #65e68a;
+}
+
+.hero span {
+  color: #55ed21;
+}
+
+p {
+  color: #c6d2c9;
+  line-height: 1.6;
+  font-size: 17px;
+}
+
+button {
+  background: #65e68a;
+  color: #08110b;
+  border: none;
+  padding: 15px 22px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:hover {
+  background: #48d96f;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* SECTIONS */
+
+section {
+  padding: 25px;
+  scroll-margin-top: 85px;
+}
+
+.card {
+  background: #15231a;
+  padding: 30px 20px;
+  margin: 18px 0;
+  border-radius: 18px;
+}
+
+.card h2 {
+  color: white;
+}
+
+.card button {
+  margin-top: 12px;
+}
+
+/* GPS */
+
+.gps-card {
+  background: #15231a;
+  padding: 30px 20px;
+}
+
+.gps-status {
+  color: #65e68a;
+  font-weight: bold;
+  min-height: 28px;
+}
+
+#map {
+  height: 350px;
+  width: 100%;
+  border-radius: 12px;
+  margin: 20px auto;
+  z-index: 1;
+}
+
+.gps-data {
+  color: #c6d2c9;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#distance {
+  color: #65e68a;
+  font-size: 28px;
+}
+
+.gps-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* SIGNUP */
+
+.signup-box {
+  background: #15231a;
+  padding: 25px;
+  border-radius: 15px;
+  max-width: 500px;
+  margin: auto;
+}
+
+input {
+  padding: 14px;
+  width: 100%;
+  margin: 8px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+/* FOOTER */
+
+footer {
+  background: #123a2c;
+  padding: 30px 15px;
+  margin-top: 30px;
+}
+
+footer a {
+  color: white;
+  text-decoration: none;
+  margin: 8px;
+  display: inline-block;
+}
+
+footer a:hover {
+  color: #65e68a;
+}
+
+/* MOBILE MENU */
+
+@media(max-width:600px) {
+
+  .navbar {
+    flex-wrap: wrap;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .navbar ul {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #15231a;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .navbar ul.active {
+    display: flex;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  .hero {
+    padding: 65px 15px;
+  }
+
+  #map {
+    height: 320px;
+  }
+
+  .gps-buttons button {
+    flex: 1 1 130px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header id="home">
+  🧭 AdventureHub
+</header>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar">
+
+  <div class="logo">🏕️ AdventureHub</div>
+
+  <button class="menu-toggle"
+  id="menuToggle"
+  aria-label="Open navigation"
+  aria-expanded="false">
+    ☰
+  </button>
+
+  <ul id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#explore">Explore</a></li>
+    <li><a href="#store">Camping Store</a></li>
+    <li><a href="#gps">GPS Tracking</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+
+</nav>
+
+<!-- HERO -->
+
+<div class="hero">
+
+  <h1>
+    Explore <span>Beyond Limits</span>
+  </h1>
+
+  <p>
+    Discover the world of trekking,
+    camping and adventure.
+  </p>
+
+  <a href="#explore">
+    <button>Start Your Adventure</button>
+  </a>
+
+</div>
+
+<!-- EXPLORE -->
+
+<section id="explore">
+
+  <h2 style="color:#65e68a;">
+    Explore AdventureHub
+  </h2>
+
+  <div class="card">
+    <h2>🏔️ Trekking & Camping</h2>
+    <p>Discover amazing adventure destinations.</p>
+  </div>
+
+  <div class="card">
+    <h2>⛺ Camping Adventures</h2>
+    <p>Find your next camping adventure.</p>
+  </div>
+
+</section>
+
+<!-- STORE -->
+
+<section id="store">
+
+  <div class="card">
+
+    <h2>🎒 Camping Store</h2>
+
+    <p>
+      Shop tents, bags and trekking accessories.
+    </p>
+
+    <button onclick="alert('Outdoor Shop Coming Soon!')">
+      Visit Shop
+    </button>
+
+  </div>
+
+</section>
+
+<!-- GPS TRACKING -->
+
+<section id="gps">
+
+  <div class="card gps-card">
+
+    <h2>📍 AdventureHub Live GPS</h2>
+
+    <p id="gpsStatus" class="gps-status">
+      Ready to Track
+    </p>
+
+    <div id="map"></div>
+
+    <h2 id="distance">0.00 KM</h2>
+
+    <p>Distance Covered</p>
+
+    <p id="latitude" class="gps-data">
+      Latitude: --
+    </p>
+
+    <p id="longitude" class="gps-data">
+      Longitude: --
+    </p>
+
+    <p id="accuracy" class="gps-data">
+      Accuracy: --
+    </p>
+
+    <div class="gps-buttons">
+
+      <button onclick="startGPS()">
+        ▶ Start Tracking
+      </button>
+
+      <button onclick="stopGPS()">
+        ■ Stop Tracking
+      </button>
+
+      <button onclick="resetGPS()">
+        ↻ Reset
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- SIGNUP -->
+
+<section id="contact">
+
+  <div class="signup-box">
+
+    <h2 style="color:#65e68a;">
+      👤 Join AdventureHub
+    </h2>
+
+    <form id="signupForm">
+
+      <input type="text"
+      id="userName"
+      placeholder="Your Name"
+      required>
+
+      <input type="email"
+      id="userEmail"
+      placeholder="Email Address"
+      required>
+
+      <input type="password"
+      id="userPassword"
+      placeholder="Password (Minimum 6 characters)"
+      minlength="6"
+      required>
+
+      <button type="submit">
+        Sign Up
+      </button>
+
+    </form>
+
+    <p id="signupStatus"></p>
+
+  </div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+  <h2>🏕️ AdventureHub</h2>
+
+  <p>Explore • Trek • Camp • Discover</p>
+
+  <a href="#home">Home</a>
+  <a href="#explore">Explore</a>
+  <a href="#store">Shop</a>
+  <a href="#gps">GPS</a>
+  <a href="#contact">Contact</a>
+
+  <p>© 2026 AdventureHub. All Rights Reserved.</p>
+
+</footer>
+
+<!-- LEAFLET JAVASCRIPT -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// ==========================
+// NAVIGATION MENU
+// ==========================
+
+const menuToggle =
+document.getElementById("menuToggle");
+
+const navLinks =
+document.getElementById("navLinks");
+
+menuToggle.addEventListener("click", function() {
+
+  navLinks.classList.toggle("active");
+
+  const opened =
+  navLinks.classList.contains("active");
+
+  menuToggle.innerHTML = opened ? "✕" : "☰";
+
+  menuToggle.setAttribute(
+    "aria-expanded",
+    opened
+  );
+
+});
+
+document.querySelectorAll("#navLinks a")
+.forEach(function(link) {
+
+  link.addEventListener("click", function() {
+
+    navLinks.classList.remove("active");
+
+    menuToggle.innerHTML = "☰";
+
+    menuToggle.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+  });
+
+});
+
+// ==========================
+// GPS VARIABLES
+// ==========================
+
+let map = null;
+let marker = null;
+let accuracyCircle = null;
+let routeLine = null;
+
+let gpsWatch = null;
+let previous = null;
+let totalDistance = 0;
+
+// ==========================
+// INITIALIZE MAP
+// ==========================
+
+function initMap() {
+
+  if (typeof L === "undefined") {
+    document.getElementById("gpsStatus").innerText =
+      "Map Library Not Loaded. Check Internet.";
+    return;
+  }
+
+  map = L.map("map").setView(
+    [31.1048, 77.1734], 13
+  );
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      attribution: "&copy; OpenStreetMap"
+    }
+  ).addTo(map);
+
+  routeLine = L.polyline([], {
+    color: "#65e68a",
+    weight: 5
+  }).addTo(map);
+
+}
+
+// ==========================
+// DISTANCE CALCULATION
+// ==========================
+
+function calculateDistance(a, b) {
+
+  const R = 6371;
+
+  const rad = x => x * Math.PI / 180;
+
+  let dLat = rad(b.lat - a.lat);
+  let dLon = rad(b.lon - a.lon);
+
+  let x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.lat)) *
+    Math.cos(rad(b.lat)) *
+    Math.sin(dLon / 2) ** 2;
+
+  return R * 2 * Math.atan2(
+    Math.sqrt(x),
+    Math.sqrt(1 - x)
+  );
+
+}
+
+// ==========================
+// START GPS
+// ==========================
+
+function startGPS() {
+
+  const status =
+  document.getElementById("gpsStatus");
+
+  if (!map) {
+    status.innerText = "Map is not ready.";
+    return;
+  }
+
+  if (gpsWatch !== null) {
+    status.innerText = "GPS Already Running";
+    return;
+  }
+
+  if (!window.isSecureContext) {
+
+    status.innerText =
+      "GPS requires HTTPS or localhost. Open secure preview.";
+
+    return;
+  }
+
+  if (!navigator.geolocation) {
+
+    status.innerText =
+      "GPS Not Supported by this Preview";
+
+    return;
+  }
+
+  previous = null;
+  totalDistance = 0;
+
+  routeLine.setLatLngs([]);
+
+  document.getElementById("distance").innerText =
+    "0.00 KM";
+
+  status.innerText = "Requesting GPS Location...";
+
+  gpsWatch = navigator.geolocation.watchPosition(
+
+    function(position) {
+
+      let lat = position.coords.latitude;
+      let lon = position.coords.longitude;
+
+      let accuracy = position.coords.accuracy;
+
+      let current = {
+        lat: lat,
+        lon: lon
+      };
+
+      // Ignore very inaccurate readings
+
+      if (accuracy > 100) {
+
+        status.innerText =
+          "GPS Active but Accuracy is Low: " +
+          Math.round(accuracy) + " m";
+
+      } else {
+
+        // Calculate Distance
+
+        if (previous !== null) {
+
+          let d = calculateDistance(
+            previous,
+            current
+          );
+
+          if (d < 0.5 && d > 0.003) {
+            totalDistance += d;
+          }
+
+        }
+
+        previous = current;
+
+        // Update Marker
+
+        let point = [lat, lon];
+
+        if (marker === null) {
+
+          marker = L.marker(point).addTo(map);
+
+          marker.bindPopup(
+            "Your Live Location"
+          );
+
+        } else {
+
+          marker.setLatLng(point);
+
+        }
+
+        // Accuracy Circle
+
+        if (accuracyCircle === null) {
+
+          accuracyCircle = L.circle(
+            point,
+            {
+              radius: accuracy,
+              color: "#65e68a",
+              fillOpacity: 0.15
+            }
+          ).addTo(map);
+
+        } else {
+
+          accuracyCircle.setLatLng(point);
+          accuracyCircle.setRadius(accuracy);
+
+        }
+
+        // Draw Route
+
+        routeLine.addLatLng(point);
+
+        map.setView(point, 16);
+
+        status.innerText =
+          "🟢 GPS Tracking Active";
+
+      }
+
+      // Display GPS Data
+
+      document.getElementById("latitude").innerText =
+        "Latitude: " + lat.toFixed(6);
+
+      document.getElementById("longitude").innerText =
+        "Longitude: " + lon.toFixed(6);
+
+      document.getElementById("accuracy").innerText =
+        "Accuracy: " + Math.round(accuracy) + " meters";
+
+      document.getElementById("distance").innerText =
+        totalDistance.toFixed(2) + " KM";
+
+    },
+
+    function(error) {
+
+      let message = "";
+
+      if (error.code === 1) {
+        message = "Permission Denied. Allow Location.";
+      }
+
+      else if (error.code === 2) {
+        message = "Location Unavailable. Check GPS.";
+      }
+
+      else if (error.code === 3) {
+        message = "Location Timeout. Try Again Outdoors.";
+      }
+
+      else {
+        message = error.message;
+      }
+
+      status.innerText = "GPS Error: " + message;
+
+      if (gpsWatch !== null) {
+        navigator.geolocation.clearWatch(gpsWatch);
+        gpsWatch = null;
+      }
+
+    },
+
+    {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 60000
+    }
+
+  );
+
+  setTimeout(function() {
+    map.invalidateSize();
+  }, 500);
+
+}
+
+// ==========================
+// STOP GPS
+// ==========================
+
+function stopGPS() {
+
+  if (gpsWatch !== null) {
+
+    navigator.geolocation.clearWatch(gpsWatch);
+
+    gpsWatch = null;
+
+  }
+
+  document.getElementById("gpsStatus").innerText =
+    "GPS Tracking Stopped";
+
+  previous = null;
+
+}
+
+// ==========================
+// RESET GPS
+// ==========================
+
+function resetGPS() {
+
+  stopGPS();
+
+  totalDistance = 0;
+  previous = null;
+
+  document.getElementById("distance").innerText =
+    "0.00 KM";
+
+  document.getElementById("latitude").innerText =
+    "Latitude: --";
+
+  document.getElementById("longitude").innerText =
+    "Longitude: --";
+
+  document.getElementById("accuracy").innerText =
+    "Accuracy: --";
+
+  if (routeLine) {
+    routeLine.setLatLngs([]);
+  }
+
+  if (marker) {
+    map.removeLayer(marker);
+    marker = null;
+  }
+
+  if (accuracyCircle) {
+    map.removeLayer(accuracyCircle);
+    accuracyCircle = null;
+  }
+
+  document.getElementById("gpsStatus").innerText =
+    "GPS Reset Successfully";
+
+  if (map) {
+    map.setView([31.1048, 77.1734], 13);
+  }
+
+}
+
+// ==========================
+// SIGNUP DEMO
+// ==========================
+
+document.getElementById("signupForm")
+.addEventListener("submit", function(event) {
+
+  event.preventDefault();
+
+  const name =
+  document.getElementById("userName").value;
+
+  document.getElementById("signupStatus").innerText =
+    "Welcome " + name + "! Demo Signup Successful.";
+
+  this.reset();
+
+});
+
+// ==========================
+// PAGE START
+// ==========================
+
+window.addEventListener("load", function() {
+
+  initMap();
+
+  setTimeout(function() {
+
+    if (map) {
+      map.invalidateSize();
+    }
+
+  }, 700);
+
+});
+
+</script>
+
+</body>
+</html>
+
